@@ -25,10 +25,42 @@ class SahteYetkisiz < Net::HTTPUnauthorized
   def body = '{"message":"invalid key"}'
 end
 
+class SahteHizSiniri < Net::HTTPTooManyRequests
+  def initialize = super("1.1", "429", "Too Many Requests")
+  def body = ""
+end
+
+class SahteSunucuHatasi < Net::HTTPServiceUnavailable
+  def initialize = super("1.1", "503", "Service Unavailable")
+  def body = ""
+end
+
 class JevTest < Minitest::Test
   include TestYardimcisi
 
-  def istemci(baglanti) = Kupon::JevIstemcisi.new(anahtar: "test-anahtari", baglanti_fabrikasi: -> { baglanti })
+  def istemci(baglanti, beklemeler = [])
+    Kupon::JevIstemcisi.new(anahtar: "test-anahtari", baglanti_fabrikasi: -> { baglanti },
+                            bekle: ->(sn) { beklemeler << sn })
+  end
+
+  def test_hiz_sinirinda_geri_cekilip_yeniden_dener
+    beklemeler = []
+    baglanti = SahteBaglanti.new(SahteHizSiniri.new, SahteHizSiniri.new, SahteOK.new('{"answers":{}}'))
+    assert_equal({ answers: {} }, istemci(baglanti, beklemeler).sor("x", {}))
+    assert_equal [0.5, 1.0], beklemeler
+  end
+
+  def test_surekli_sunucu_hatasinda_anlasilir_hata
+    baglanti = SahteBaglanti.new(*Array.new(4) { SahteSunucuHatasi.new })
+    hata = assert_raises(Kupon::JevHatasi) { istemci(baglanti).sor("x", {}) }
+    assert_match "4 denemede", hata.message
+    assert_equal 4, baglanti.istekler.size
+  end
+
+  def test_json_olmayan_yanit_anlasilir_hata_verir
+    hata = assert_raises(Kupon::JevHatasi) { istemci(SahteBaglanti.new(SahteOK.new("<html>"))).sor("x", {}) }
+    assert_match "JSON olmayan", hata.message
+  end
 
   def test_istek_belgedeki_sozlesmeye_uyar
     baglanti = SahteBaglanti.new(SahteOK.new(JSON.generate(jev_yaniti({ kupon_yok: 1.0 }))))
@@ -52,9 +84,9 @@ class JevTest < Minitest::Test
   end
 
   def test_ag_hatasinda_yeniden_dener_sonra_anlasilir_hata
-    baglanti = SahteBaglanti.new(Net::ReadTimeout.new, Net::ReadTimeout.new, Net::ReadTimeout.new)
+    baglanti = SahteBaglanti.new(*Array.new(4) { Net::ReadTimeout.new })
     hata = assert_raises(Kupon::AgHatasi) { istemci(baglanti).sor("x", {}) }
-    assert_equal 3, baglanti.istekler.size
+    assert_equal 4, baglanti.istekler.size
     assert_instance_of Net::ReadTimeout, hata.cause
   end
 

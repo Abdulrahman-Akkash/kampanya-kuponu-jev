@@ -13,14 +13,14 @@ module Kupon
       end
     end
 
-    def initialize(kampanya, politikalar:, kosu: 5, sepet: 200, tohum: 20261214, cikti: $stdout)
+    def initialize(kampanya, politikalar:, kosu: 5, sepet: 200, tohum: 20261214, cikti: $stdout, is_parcacigi: 8)
       @kampanya = kampanya
       @politikalar = politikalar
       @kosu = kosu
       @sepet = sepet
       @tohum = tohum
       @cikti = cikti
-      @simulasyon = Simulasyon.new(kampanya)
+      @simulasyon = Simulasyon.new(kampanya, is_parcacigi:)
     end
 
     def calistir

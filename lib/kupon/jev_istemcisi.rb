@@ -30,10 +30,13 @@ module Kupon
     end
 
     # baglanti_fabrikasi: testte ağa çıkmayan sahte bağlantı verilir (ördek tipleme: #request).
-    def initialize(anahtar:, model: "typesafe/jev", zaman_asimi: 15, deneme_hakki: 3, baglanti_fabrikasi: nil)
+    # bekle: geçici hatada (429/5xx) bekleme; testte anında dönen lambda verilir.
+    def initialize(anahtar:, model: "typesafe/jev", zaman_asimi: 15, deneme_hakki: 4, baglanti_fabrikasi: nil,
+                   bekle: ->(sn) { sleep(sn) })
       @anahtar = anahtar
       @model = model
       @deneme_hakki = deneme_hakki
+      @bekle = bekle
       @baglanti_fabrikasi = baglanti_fabrikasi || lambda do
         Net::HTTP.start(ADRES.host, ADRES.port, use_ssl: true, open_timeout: zaman_asimi, read_timeout: zaman_asimi)
       end
@@ -52,8 +55,17 @@ module Kupon
         @baglanti = nil
         retry if deneme < @deneme_hakki
         raise AgHatasi, "Jev'e ulaşılamadı (#{e.class}). İnternet bağlantınızı kontrol edin."
+      rescue GeciciHata => e
+        if deneme < @deneme_hakki
+          @bekle.call(0.5 * 2**(deneme - 1)) # 0,5 s, 1 s, 2 s: hız sınırına saygılı geri çekilme
+          retry
+        end
+        raise JevHatasi, "Jev #{@deneme_hakki} denemede de yanıt vermedi (#{e.message})."
       end
     end
+
+    # 429 (hız sınırı) ve 5xx: yeniden denemeye değer geçici hata.
+    class GeciciHata < JevHatasi; end
 
     private
 
@@ -71,9 +83,15 @@ module Kupon
     def cevir(yanit)
       case yanit
       in Net::HTTPSuccess
-        JSON.parse(yanit.body, symbolize_names: true)
+        begin
+          JSON.parse(yanit.body, symbolize_names: true)
+        rescue JSON::ParserError
+          raise JevHatasi, "Jev'den JSON olmayan yanıt geldi: #{yanit.body.to_s[0, 120]}"
+        end
       in Net::HTTPUnauthorized | Net::HTTPForbidden
         raise JevHatasi, "Jev anahtarı reddedildi (HTTP #{yanit.code}). JEV_API_KEY değerini kontrol edin."
+      in Net::HTTPTooManyRequests | Net::HTTPServerError
+        raise GeciciHata, "HTTP #{yanit.code}"
       else
         raise JevHatasi, "Jev HTTP #{yanit.code}: #{yanit.body.to_s[0, 300]}"
       end

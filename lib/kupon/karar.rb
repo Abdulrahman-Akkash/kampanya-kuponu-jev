@@ -27,7 +27,7 @@ module Kupon
 
     def ayristir(yanit, min_guven:, kotuye_esik:)
       case yanit
-      in { answers: { kupon: { probabilities: Hash => olas } } }
+      in { answers: { kupon: { probabilities: Hash => olas } } } unless olas.empty?
         dagilim = olas.to_h { |k, v| [k.to_sym, Float(v)] }
         kotuye_p = kotuye_olasiligi(yanit)
         ilk, p_ilk = dagilim.max_by(&:last)

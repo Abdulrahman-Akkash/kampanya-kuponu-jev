@@ -51,6 +51,7 @@ class KararTest < Minitest::Test
 
   def test_beklenmeyen_yanit_sekli_gurultulu_duser
     assert_raises(NoMatchingPatternError) { ayristir({ answers: {} }) }
+    assert_raises(NoMatchingPatternError) { ayristir({ answers: { kupon: { probabilities: {} } } }) }
   end
 
   def test_api_hata_mesaji_jev_hatasina_cevrilir

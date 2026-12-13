@@ -44,7 +44,8 @@ in "olc"
   ]
   politikalar << jev_politikasi.(secenekler[:is_parcacigi]) unless secenekler[:jevsiz]
   begin
-    satirlar = Kupon::Olcum.new(kampanya, politikalar:, kosu: secenekler[:kosu], sepet: secenekler[:sepet]).calistir
+    satirlar = Kupon::Olcum.new(kampanya, politikalar:, kosu: secenekler[:kosu], sepet: secenekler[:sepet],
+                                          is_parcacigi: secenekler[:is_parcacigi]).calistir
   rescue Kupon::JevHatasi => e
     abort "\n#{e.message}"
   end
