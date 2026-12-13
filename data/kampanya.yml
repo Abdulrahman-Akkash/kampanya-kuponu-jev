@@ -1,0 +1,39 @@
+# Kampanya ekonomisi ve sepet simülasyonu parametreleri.
+# Bu dosya Jev'in olasılıklarını İÇERMEZ: Jev'in olasılıkları API'den gelir.
+# Buradaki olasılıklar, simüle edilen MÜŞTERİNİN davranışıdır (dünyanın modeli).
+
+ekonomi:
+  brut_marj: 0.35          # indirimsiz satışta kâr / ciro
+  indirim:                 # kupon türü -> sepet tutarından indirim oranı
+    buyuk_kupon: 0.20
+    kucuk_kupon: 0.07
+    kupon_yok: 0.0
+
+# Koşulda ayırma eşikleri (Jev politikası)
+esikler:
+  min_guven: 0.45          # en yüksek olasılık bunun altındaysa: karar yok, insana
+  kotuye_kullanim: 0.60    # P(kötüye kullanım) bunun üstündeyse: kupon verilmez
+
+# Gizli müşteri tipleri. Jev bu tipi GÖRMEZ, yalnızca oturumdaki izleri görür.
+# satin_alma: kupon türüne göre satın alma olasılığı [kupon_yok, kucuk_kupon, buyuk_kupon]
+tipler:
+  kararli:
+    pay: 0.30
+    satin_alma: [0.85, 0.88, 0.90]
+    aciklama: Zaten alacak olan sadık müşteri
+  kararsiz:
+    pay: 0.25
+    satin_alma: [0.30, 0.62, 0.68]
+    aciklama: Tereddütlü, küçük bir dürtü yeter
+  fiyat_hassas:
+    pay: 0.20
+    satin_alma: [0.08, 0.20, 0.58]
+    aciklama: Ancak büyük indirimle alır
+  gezgin:
+    pay: 0.15
+    satin_alma: [0.02, 0.03, 0.05]
+    aciklama: Vitrin gezer, almaz
+  kupon_avcisi:
+    pay: 0.10
+    satin_alma: [0.03, 0.10, 0.80]
+    aciklama: Çoklu hesapla ilk sipariş kuponunu sömürür (kötüye kullanım)

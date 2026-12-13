@@ -1,0 +1,30 @@
+# Jev karar noktası: "Bu sepete hangi kupon gösterilsin?"
+# Seçenek anahtarları Jev'e `criteria` olarak gider; olasılıklar Jev'den döner.
+
+kupon:
+  soru: Bu alışveriş oturumundaki müşteriye ödeme öncesi hangi kupon gösterilmeli?
+  talimat: >-
+    Bir e-ticaret sitesinde ödeme sayfası öncesi kampanya kararı veriyorsun.
+    Amaç: satın almayı kupon olmadan yapmayacak gerçek müşteriyi ikna etmek,
+    zaten alacak olana veya hiç almayacak olana indirim harcamamak ve çoklu hesap
+    açıp kupon sömüren kullanıcıya kupon vermemek. Oturum izlerine göre tek bir seçenek seç.
+  secenekler:
+    buyuk_kupon: >-
+      Büyük kupon (%20). Gerçek, fiyata çok duyarlı müşteri: rakip fiyatlara bakıyor,
+      kupon arıyor, büyük indirim olmadan muhtemelen almayacak.
+    kucuk_kupon: >-
+      Küçük kupon (%7). Almaya yakın ama tereddütlü müşteri: sepette uzun süre beklemiş,
+      ödeme sayfasına gelip dönmüş; küçük bir dürtü yeter.
+    kupon_yok: >-
+      Kupon yok. Ya zaten alacak sadık müşteri (kupon boşa gider), ya hiç almayacak
+      vitrin gezgini, ya da kötüye kullanım şüphesi (yeni hesap, aynı cihazda çok hesap,
+      tek kullanımlık e-posta).
+    hicbiri: >-
+      Hiçbiri. Oturum bilgisi çelişkili veya yetersiz; bu seçeneklerden hiçbiri güvenle
+      seçilemez, karar bir insana bırakılmalı.
+
+kotuye_kullanim:
+  talimat: >-
+    Bu oturum, ilk sipariş kuponunu sömürmek için açılmış sahte veya çoklu bir hesaba mı ait?
+  dogru: Yeni hesap, aynı cihazda birden çok hesap, tek kullanımlık e-posta, doğrudan kupon kodu denemesi.
+  yanlis: Geçmiş siparişleri olan, tek hesaplı, normal davranan gerçek müşteri.
